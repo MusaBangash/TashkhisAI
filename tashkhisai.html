@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TashkhisAI — Early Detection Changes Trajectories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1117;
+    --cream: #f5f0e8;
+    --amber: #e8a020;
+    --amber-light: #f5c35a;
+    --sage: #4a7c59;
+    --muted: #7a7570;
+    --white: #ffffff;
+    --card-bg: #faf8f4;
+    --border: #e0d9cc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(245, 240, 232, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  .nav-logo span { color: var(--amber); }
+
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.03em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-cta {
+    background: var(--ink);
+    color: var(--white) !important;
+    padding: 0.6rem 1.4rem;
+    border-radius: 100px;
+    font-weight: 600 !important;
+    font-size: 0.8rem !important;
+    letter-spacing: 0.05em !important;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--amber) !important; color: var(--ink) !important; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 8rem 4rem 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 70% at 80% 50%, rgba(232,160,32,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 60% at 10% 80%, rgba(74,124,89,0.08) 0%, transparent 60%);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 0.35rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 1.5rem;
+  }
+
+  .dot { width: 6px; height: 6px; background: var(--sage); border-radius: 50%; animation: pulse 2s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.2rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    color: var(--ink);
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--amber);
+    position: relative;
+  }
+
+  .hero p {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--muted);
+    max-width: 440px;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  .hero-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--white);
+    padding: 0.9rem 2rem;
+    border-radius: 100px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    transition: all 0.25s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .btn-primary:hover { background: var(--amber); color: var(--ink); transform: translateY(-2px); }
+
+  .btn-secondary {
+    color: var(--ink);
+    padding: 0.9rem 2rem;
+    border-radius: 100px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1.5px solid var(--border);
+    transition: all 0.25s;
+    background: var(--white);
+  }
+  .btn-secondary:hover { border-color: var(--ink); transform: translateY(-2px); }
+
+  .hero-visual {
+    position: relative;
+    height: 480px;
+  }
+
+  .hero-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(15,17,23,0.08);
+    position: absolute;
+  }
+
+  .hero-card-main {
+    width: 320px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+  }
+
+  .hero-card-small {
+    width: 200px;
+    background: var(--ink);
+    color: var(--white);
+    border-color: transparent;
+    top: 10%;
+    right: 0;
+    z-index: 2;
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .hero-card-small2 {
+    width: 220px;
+    bottom: 10%;
+    left: -10%;
+    z-index: 2;
+    animation: float 4s ease-in-out infinite 2s;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .card-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+  .hero-card-small .card-label { color: rgba(255,255,255,0.5); }
+
+  .risk-bar-wrap { margin-bottom: 0.6rem; }
+  .risk-label-row { display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 0.25rem; font-weight: 500; }
+  .risk-bar { height: 6px; background: rgba(15,17,23,0.08); border-radius: 3px; overflow: hidden; }
+  .risk-fill { height: 100%; border-radius: 3px; background: var(--amber); }
+
+  .stat-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .stat-sub { font-size: 0.7rem; font-weight: 400; opacity: 0.6; }
+
+  .timeline-dot-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--sage);
+    margin-top: 1rem;
+  }
+  .tdot { width: 8px; height: 8px; background: var(--sage); border-radius: 50%; }
+
+  /* STATS STRIP */
+  .stats-strip {
+    background: var(--ink);
+    color: var(--white);
+    padding: 2.5rem 4rem;
+    display: flex;
+    justify-content: center;
+    gap: 6rem;
+  }
+
+  .stat-item { text-align: center; }
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--amber);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+  .stat-desc { font-size: 0.8rem; color: rgba(255,255,255,0.5); letter-spacing: 0.05em; font-weight: 300; }
+
+  /* SECTION */
+  section { padding: 6rem 4rem; }
+
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+
+  .section-eyebrow {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .section-sub {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 560px;
+    font-weight: 300;
+  }
+
+  /* PROBLEM */
+  .problem-bg { background: var(--white); }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+    margin-top: 3rem;
+  }
+
+  .problem-cards { display: flex; flex-direction: column; gap: 1.2rem; }
+
+  .problem-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .problem-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(15,17,23,0.08); }
+
+  .problem-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--amber);
+  }
+
+  .problem-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .problem-card p { font-size: 0.85rem; line-height: 1.65; color: var(--muted); }
+
+  .problem-visual {
+    background: var(--ink);
+    border-radius: 20px;
+    padding: 2.5rem;
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .problem-visual::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: var(--amber);
+    border-radius: 50%;
+    opacity: 0.08;
+  }
+
+  .pv-title { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 2rem; }
+
+  .gap-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    font-size: 0.85rem;
+  }
+  .gap-item:last-child { border-bottom: none; }
+  .gap-label { color: rgba(255,255,255,0.6); }
+  .gap-val {
+    font-weight: 700;
+    color: var(--amber-light);
+    font-size: 1rem;
+    font-family: 'Playfair Display', serif;
+  }
+
+  /* HOW IT WORKS */
+  .how-bg { background: var(--cream); }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 3.5rem;
+    position: relative;
+  }
+
+  .steps-grid::before {
+    content: '';
+    position: absolute;
+    top: 2.5rem; left: 12.5%;
+    width: 75%;
+    height: 2px;
+    background: linear-gradient(to right, var(--amber), var(--sage));
+    z-index: 0;
+  }
+
+  .step { text-align: center; padding: 0 1.5rem; position: relative; z-index: 1; }
+
+  .step-num {
+    width: 48px; height: 48px;
+    background: var(--white);
+    border: 2px solid var(--amber);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--amber);
+    margin: 0 auto 1.5rem;
+    position: relative;
+    box-shadow: 0 4px 16px rgba(232,160,32,0.2);
+  }
+
+  .step h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.6rem; }
+  .step p { font-size: 0.82rem; line-height: 1.65; color: var(--muted); }
+
+  /* SOLUTION */
+  .solution-bg { background: var(--white); }
+
+  .solution-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .sol-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .sol-card:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(15,17,23,0.08); }
+
+  .sol-card.featured {
+    background: var(--ink);
+    color: var(--white);
+    border-color: transparent;
+  }
+  .sol-card.featured p { color: rgba(255,255,255,0.55); }
+  .sol-card.featured .sol-icon { background: rgba(255,255,255,0.1); color: var(--amber); }
+
+  .sol-icon {
+    width: 48px; height: 48px;
+    background: var(--amber);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .sol-card h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.6rem; }
+  .sol-card p { font-size: 0.85rem; line-height: 1.7; color: var(--muted); }
+
+  .sol-bottom {
+    background: var(--ink);
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .sol-bottom p { color: rgba(255,255,255,0.65); font-size: 0.9rem; line-height: 1.6; max-width: 500px; }
+  .sol-bottom a {
+    background: var(--amber);
+    color: var(--ink);
+    padding: 0.75rem 1.75rem;
+    border-radius: 100px;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .sol-bottom a:hover { background: var(--amber-light); }
+
+  /* IMPACT */
+  .impact-bg { background: var(--cream); }
+
+  .impact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+    margin-top: 3rem;
+  }
+
+  .impact-list { display: flex; flex-direction: column; gap: 1rem; }
+
+  .impact-item {
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+    padding: 1.2rem;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: all 0.2s;
+  }
+  .impact-item:hover { box-shadow: 0 8px 30px rgba(15,17,23,0.06); transform: translateX(4px); }
+
+  .impact-num {
+    width: 36px; height: 36px;
+    background: var(--amber);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    color: var(--ink);
+    font-family: 'Playfair Display', serif;
+  }
+
+  .impact-item h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .impact-item p { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+
+  .impact-visual {
+    background: var(--ink);
+    border-radius: 20px;
+    padding: 2rem;
+    color: var(--white);
+  }
+  .iv-title { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 1.5rem; }
+
+  .phase-item { margin-bottom: 1.2rem; }
+  .phase-head { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.4rem; }
+  .phase-name { font-weight: 500; }
+  .phase-detail { color: rgba(255,255,255,0.4); font-size: 0.75rem; }
+  .phase-bar-bg { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+  .phase-bar { height: 100%; border-radius: 4px; }
+
+  /* ASK */
+  .ask-bg { background: var(--ink); color: var(--white); }
+  .ask-bg .section-eyebrow { color: var(--amber); }
+  .ask-bg .section-title { color: var(--white); }
+
+  .ask-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.2rem;
+    margin-top: 3rem;
+  }
+
+  .ask-card {
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 1.75rem;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.03);
+  }
+  .ask-card:hover { border-color: var(--amber); background: rgba(232,160,32,0.06); }
+
+  .ask-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+  .ask-card h3 { font-size: 0.95rem; font-weight: 600; color: var(--white); margin-bottom: 0.5rem; }
+  .ask-card p { font-size: 0.82rem; color: rgba(255,255,255,0.45); line-height: 1.65; }
+
+  /* CTA */
+  .cta-section {
+    background: var(--amber);
+    padding: 5rem 4rem;
+    text-align: center;
+  }
+
+  .cta-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+    line-height: 1.1;
+  }
+
+  .cta-section p {
+    font-size: 1rem;
+    color: rgba(15,17,23,0.65);
+    max-width: 500px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+
+  .cta-section .btn-primary {
+    background: var(--ink);
+    color: var(--white);
+    font-size: 1rem;
+    padding: 1rem 2.5rem;
+  }
+  .cta-section .btn-primary:hover { background: var(--white); color: var(--ink); }
+
+  /* CONTACT FORM */
+  .contact-section { background: var(--cream); padding: 6rem 4rem; }
+
+  .contact-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2.5rem; text-align: left; }
+
+  .form-field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-field.full { grid-column: 1 / -1; }
+
+  label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); }
+
+  input, select, textarea {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--amber); }
+  textarea { resize: vertical; min-height: 120px; }
+
+  .form-submit {
+    grid-column: 1 / -1;
+    background: var(--ink);
+    color: var(--white);
+    border: none;
+    border-radius: 100px;
+    padding: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.03em;
+    width: 100%;
+  }
+  .form-submit:hover { background: var(--amber); color: var(--ink); }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.35);
+    padding: 2rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .footer-logo span { color: var(--amber); }
+
+  /* ANIMATIONS */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .hero { padding: 7rem 1.5rem 4rem; }
+    .hero-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .hero-visual { height: 320px; }
+    .stats-strip { padding: 2rem 1.5rem; gap: 2rem; flex-wrap: wrap; }
+    .problem-grid, .impact-grid { grid-template-columns: 1fr; }
+    .solution-grid { grid-template-columns: 1fr; }
+    .steps-grid { grid-template-columns: 1fr 1fr; }
+    .steps-grid::before { display: none; }
+    .ask-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .sol-bottom { flex-direction: column; text-align: center; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+    .contact-section { padding: 4rem 1.5rem; }
+    .cta-section { padding: 4rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Tashkhis<span>AI</span></div>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#impact">Impact</a></li>
+    <li><a href="#contact" class="nav-cta">Get In Touch</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid">
+    <div class="hero-content fade-up">
+      <div class="hero-eyebrow"><span class="dot"></span> HealthTech for Pakistan</div>
+      <h1>Early detection<br>changes <em>trajectories.</em></h1>
+      <p>AI-powered autism screening that reaches every child — from Karachi's clinics to Khyber's villages. Transforming the critical 2–5 year window into a gateway for brighter futures.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-primary">Request a Pilot →</a>
+        <a href="#solution" class="btn-secondary">See How It Works</a>
+      </div>
+    </div>
+    <div class="hero-visual fade-up" style="transition-delay: 0.2s;">
+      <div class="hero-card hero-card-small">
+        <div class="card-label">AI Risk Score</div>
+        <div class="stat-big" style="color: var(--amber-light);">87%</div>
+        <div class="stat-sub" style="color: rgba(255,255,255,0.4);">High priority — refer immediately</div>
+        <div class="timeline-dot-row" style="color: var(--amber-light);">
+          <span class="tdot" style="background: var(--amber-light);"></span> Flagged for specialist
+        </div>
+      </div>
+      <div class="hero-card hero-card-main">
+        <div class="card-label">Assessment Report</div>
+        <div style="font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; color: var(--ink);">Ahmed, 3 yrs — Completed</div>
+        <div class="risk-bar-wrap">
+          <div class="risk-label-row"><span>Social Communication</span><span style="color: var(--amber); font-weight: 700;">High</span></div>
+          <div class="risk-bar"><div class="risk-fill" style="width: 82%;"></div></div>
+        </div>
+        <div class="risk-bar-wrap">
+          <div class="risk-label-row"><span>Repetitive Behaviour</span><span style="color: #c47c20; font-weight: 700;">Moderate</span></div>
+          <div class="risk-bar"><div class="risk-fill" style="width: 56%; background: #c47c20;"></div></div>
+        </div>
+        <div class="risk-bar-wrap">
+          <div class="risk-label-row"><span>Sensory Response</span><span style="color: var(--sage); font-weight: 700;">Low</span></div>
+          <div class="risk-bar"><div class="risk-fill" style="width: 28%; background: var(--sage);"></div></div>
+        </div>
+        <div class="timeline-dot-row">
+          <span class="tdot"></span> Referral generated — Speech Therapist
+        </div>
+      </div>
+      <div class="hero-card hero-card-small2">
+        <div class="card-label">This Month</div>
+        <div class="stat-big">247</div>
+        <div class="stat-sub">Screenings Completed</div>
+        <div class="timeline-dot-row">
+          <span class="tdot"></span> 38 high-priority referrals
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-item fade-up">
+    <div class="stat-number">6.8M</div>
+    <div class="stat-desc">Annual births in Pakistan</div>
+  </div>
+  <div class="stat-item fade-up" style="transition-delay: 0.1s;">
+    <div class="stat-number">2–5</div>
+    <div class="stat-desc">Critical intervention window (years)</div>
+  </div>
+  <div class="stat-item fade-up" style="transition-delay: 0.2s;">
+    <div class="stat-number">0</div>
+    <div class="stat-desc">National screening programmes</div>
+  </div>
+  <div class="stat-item fade-up" style="transition-delay: 0.3s;">
+    <div class="stat-number">10–15</div>
+    <div class="stat-desc">Minutes per assessment</div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="problem-bg" id="problem">
+  <div class="section-inner">
+    <div class="section-eyebrow">The Problem</div>
+    <div class="problem-grid">
+      <div>
+        <h2 class="section-title fade-up">Missed windows,<br>limited capacity.</h2>
+        <p class="section-sub fade-up">Pakistan has millions of children at risk of undetected autism — and almost no infrastructure to find them in time.</p>
+        <div class="problem-cards" style="margin-top: 2rem;">
+          <div class="problem-card fade-up">
+            <h3>No National Screening</h3>
+            <p>There is no mass ASD screening programme in Pakistan. Diagnosis is fragmented, urban-only, and inaccessibly expensive for most families.</p>
+          </div>
+          <div class="problem-card fade-up">
+            <h3>Chronic Specialist Shortage</h3>
+            <p>Very few developmental paediatricians and psychologists exist. Long waits mean most children miss the critical early window entirely.</p>
+          </div>
+          <div class="problem-card fade-up">
+            <h3>Stigma & Awareness Gap</h3>
+            <p>Cultural stigma around developmental disorders delays help-seeking. Many parents lack awareness of early warning signs or intervention options.</p>
+          </div>
+        </div>
+      </div>
+      <div class="problem-visual fade-up">
+        <div class="pv-title">Pakistan's Screening Gap</div>
+        <div class="gap-item">
+          <span class="gap-label">Annual births at risk</span>
+          <span class="gap-val">~350K</span>
+        </div>
+        <div class="gap-item">
+          <span class="gap-label">Screened annually (est.)</span>
+          <span class="gap-val">&lt;1%</span>
+        </div>
+        <div class="gap-item">
+          <span class="gap-label">Average diagnosis age</span>
+          <span class="gap-val">6–8 yrs</span>
+        </div>
+        <div class="gap-item">
+          <span class="gap-label">Ideal screening age</span>
+          <span class="gap-val">2–3 yrs</span>
+        </div>
+        <div class="gap-item">
+          <span class="gap-label">Specialist access (rural)</span>
+          <span class="gap-val">~0%</span>
+        </div>
+        <div style="margin-top: 2rem; padding: 1.2rem; background: rgba(232,160,32,0.12); border: 1px solid rgba(232,160,32,0.25); border-radius: 12px;">
+          <p style="font-size: 0.8rem; color: rgba(255,255,255,0.7); line-height: 1.7;">Every year of delayed diagnosis narrows the child's opportunity for meaningful developmental gains. The cost of inaction is generational.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="solution-bg" id="solution">
+  <div class="section-inner">
+    <div class="section-eyebrow">Our Solution</div>
+    <h2 class="section-title fade-up">TashkhisAI — a full<br>screening ecosystem.</h2>
+    <p class="section-sub fade-up">Three integrated tools that take a child from unscreened to referred in under 15 minutes.</p>
+    <div class="solution-grid" style="margin-top: 2.5rem;">
+      <div class="sol-card fade-up">
+        <div class="sol-icon">📋</div>
+        <h3>Digital Behavioural Assessments</h3>
+        <p>Simple, structured forms that parents, teachers, or clinicians can complete in 10–15 minutes. Available in Urdu and English. No specialist required to administer.</p>
+      </div>
+      <div class="sol-card featured fade-up">
+        <div class="sol-icon">🧠</div>
+        <h3>AI-Powered Risk Scoring</h3>
+        <p>Machine-learning models analyse responses to flag risk levels, prioritise urgent referrals, and surface the specific behavioural drivers — not just a score, but an explanation.</p>
+      </div>
+      <div class="sol-card fade-up">
+        <div class="sol-icon">📄</div>
+        <h3>Instant Reports & Referrals</h3>
+        <p>Clear, actionable reports for families and clinicians with specific next-step pathways. No ambiguity — just what to do and where to go next.</p>
+      </div>
+    </div>
+    <div class="sol-bottom fade-up">
+      <p>Institutional dashboards for clinics and schools aggregate screening data to identify high-risk cohorts, plan outreach, and track long-term developmental trends across populations.</p>
+      <a href="#contact">Request Demo →</a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-bg" id="how">
+  <div class="section-inner">
+    <div class="section-eyebrow">Process</div>
+    <h2 class="section-title fade-up">From assessment<br>to action in 4 steps.</h2>
+    <div class="steps-grid">
+      <div class="step fade-up">
+        <div class="step-num">1</div>
+        <h3>Assessment</h3>
+        <p>Parent, teacher, or clinician completes a structured behavioural questionnaire on any device — smartphone, tablet, or desktop.</p>
+      </div>
+      <div class="step fade-up" style="transition-delay: 0.1s;">
+        <div class="step-num">2</div>
+        <h3>AI Analysis</h3>
+        <p>Our model analyses response patterns across social, communicative, and behavioural dimensions and computes a risk score with explainable drivers.</p>
+      </div>
+      <div class="step fade-up" style="transition-delay: 0.2s;">
+        <div class="step-num">3</div>
+        <h3>Report</h3>
+        <p>A clear, actionable PDF report is generated immediately — with risk level, key indicators, and tailored next steps for the family and clinician.</p>
+      </div>
+      <div class="step fade-up" style="transition-delay: 0.3s;">
+        <div class="step-num">4</div>
+        <h3>Follow-up</h3>
+        <p>Referrals are tracked over time. The system monitors outcomes and flags children who haven't been followed up, closing the loop on every case.</p>
+      </div>
+    </div>
+    <div style="margin-top: 3rem; background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem 2rem; display: flex; gap: 1rem; align-items: center; max-width: 800px; margin-left: auto; margin-right: auto;">
+      <div style="font-size: 1.5rem;">🔭</div>
+      <p style="font-size: 0.875rem; color: var(--muted); line-height: 1.65;"><strong style="color: var(--ink);">On the roadmap:</strong> Computer vision-based gaze and engagement analysis, continuous developmental tracking, and expansion to ADHD and speech delay screening.</p>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section class="impact-bg" id="impact">
+  <div class="section-inner">
+    <div class="section-eyebrow">Impact & Differentiation</div>
+    <div class="impact-grid">
+      <div>
+        <h2 class="section-title fade-up">Built for Pakistan.<br>Designed for scale.</h2>
+        <p class="section-sub fade-up">Unlike generic global tools, TashkhisAI is localised, context-aware, and designed from the ground up for Pakistan's healthcare realities.</p>
+        <div class="impact-list" style="margin-top: 2rem;">
+          <div class="impact-item fade-up">
+            <div class="impact-num">1</div>
+            <div>
+              <h4>Early-Stage Focus</h4>
+              <p>Complementary to clinical diagnosis — designed to find children before specialists can see them, maximising the window for intervention.</p>
+            </div>
+          </div>
+          <div class="impact-item fade-up">
+            <div class="impact-num">2</div>
+            <div>
+              <h4>Localised Approach</h4>
+              <p>Content, language, and referral pathways are tailored for Pakistan's health and education systems. Urdu-first by design.</p>
+            </div>
+          </div>
+          <div class="impact-item fade-up">
+            <div class="impact-num">3</div>
+            <div>
+              <h4>Reduces Specialist Bottlenecks</h4>
+              <p>AI triage ensures scarce specialist time goes to the highest-risk children — not whoever got there first.</p>
+            </div>
+          </div>
+          <div class="impact-item fade-up">
+            <div class="impact-num">4</div>
+            <div>
+              <h4>Builds National Data Infrastructure</h4>
+              <p>Structured developmental data across provinces enables evidence-based policy and targeted public health planning.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="impact-visual fade-up">
+        <div class="iv-title">Go-To-Market Phases</div>
+        <div class="phase-item">
+          <div class="phase-head">
+            <span class="phase-name">Phase 1 — Clinics & Therapy Centres</span>
+          </div>
+          <div class="phase-detail" style="color: rgba(255,255,255,0.4); font-size: 0.75rem; margin-bottom: 0.5rem;">Paediatric clinics · Private hospitals · Therapy networks</div>
+          <div class="phase-bar-bg"><div class="phase-bar" style="width: 90%; background: var(--amber);"></div></div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-head">
+            <span class="phase-name">Phase 2 — Schools & Early Education</span>
+          </div>
+          <div class="phase-detail" style="color: rgba(255,255,255,0.4); font-size: 0.75rem; margin-bottom: 0.5rem;">Schools · Preschools · NGO education partners</div>
+          <div class="phase-bar-bg"><div class="phase-bar" style="width: 65%; background: var(--sage);"></div></div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-head">
+            <span class="phase-name">Phase 3 — Direct-to-Parent & Public Health</span>
+          </div>
+          <div class="phase-detail" style="color: rgba(255,255,255,0.4); font-size: 0.75rem; margin-bottom: 0.5rem;">Consumer app · Government programmes · BISP integration</div>
+          <div class="phase-bar-bg"><div class="phase-bar" style="width: 35%; background: rgba(232,160,32,0.5);"></div></div>
+        </div>
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.07);">
+          <div class="iv-title">Business Model</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.8rem;">
+            <div style="background: rgba(255,255,255,0.05); border-radius: 10px; padding: 0.9rem;">
+              <div style="font-size: 0.7rem; color: rgba(255,255,255,0.35); margin-bottom: 0.3rem;">B2B</div>
+              <div style="font-size: 0.82rem; font-weight: 600;">SaaS Subscriptions</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.05); border-radius: 10px; padding: 0.9rem;">
+              <div style="font-size: 0.7rem; color: rgba(255,255,255,0.35); margin-bottom: 0.3rem;">Volume</div>
+              <div style="font-size: 0.82rem; font-weight: 600;">Per-Screen Fee</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.05); border-radius: 10px; padding: 0.9rem;">
+              <div style="font-size: 0.7rem; color: rgba(255,255,255,0.35); margin-bottom: 0.3rem;">B2C</div>
+              <div style="font-size: 0.82rem; font-weight: 600;">Parent Premium</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.05); border-radius: 10px; padding: 0.9rem;">
+              <div style="font-size: 0.7rem; color: rgba(255,255,255,0.35); margin-bottom: 0.3rem;">Gov/NGO</div>
+              <div style="font-size: 0.82rem; font-weight: 600;">Licensing</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ASK -->
+<section class="ask-bg" id="ask">
+  <div class="section-inner">
+    <div class="section-eyebrow">Vision & Ask</div>
+    <h2 class="section-title fade-up">We're looking for<br>partners to grow with.</h2>
+    <p class="section-sub fade-up" style="color: rgba(255,255,255,0.5);">TashkhisAI is at the pilot stage. We're seeking the right partners to validate, scale, and institutionalise early autism detection in Pakistan.</p>
+    <div class="ask-grid">
+      <div class="ask-card fade-up">
+        <div class="ask-icon">🏥</div>
+        <h3>Pilot Partners</h3>
+        <p>Clinics and school networks willing to run real-world pilots across urban and rural sites. Help us validate the tool in authentic settings.</p>
+      </div>
+      <div class="ask-card fade-up">
+        <div class="ask-icon">🧬</div>
+        <h3>Strategic Advisors</h3>
+        <p>Experts in AI, child psychology and public health to guide our clinical validation, model development, and ethical framework.</p>
+      </div>
+      <div class="ask-card fade-up">
+        <div class="ask-icon">🌱</div>
+        <h3>Seed Funding</h3>
+        <p>Capital to fund pilots, regulatory groundwork, and product localisation. We're building for impact first — revenue follows adoption.</p>
+      </div>
+      <div class="ask-card fade-up">
+        <div class="ask-icon">🤝</div>
+        <h3>Institutional Partnerships</h3>
+        <p>Engagements with public health bodies, NGOs, and education departments to expand reach beyond the private sector.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Early detection.<br>Early intervention.<br>Brighter futures.</h2>
+  <p>Every child deserves to be seen in time. Join us in building the infrastructure that makes that possible across Pakistan.</p>
+  <a href="#contact" class="btn-primary">Get In Touch →</a>
+</div>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-inner">
+    <div class="section-eyebrow" style="text-align: center;">Contact</div>
+    <h2 class="section-title fade-up" style="text-align: center;">Let's talk.</h2>
+    <p class="section-sub fade-up" style="margin: 0.75rem auto; text-align: center;">Whether you're a clinic, school, investor, or advisor — we'd love to hear from you.</p>
+    <form class="form-grid" onsubmit="handleSubmit(event)">
+      <div class="form-field">
+        <label>First Name</label>
+        <input type="text" placeholder="Ali" required>
+      </div>
+      <div class="form-field">
+        <label>Last Name</label>
+        <input type="text" placeholder="Ahmed" required>
+      </div>
+      <div class="form-field full">
+        <label>Email</label>
+        <input type="email" placeholder="ali@example.com" required>
+      </div>
+      <div class="form-field full">
+        <label>Organisation</label>
+        <input type="text" placeholder="Clinic, school, NGO, or investor...">
+      </div>
+      <div class="form-field full">
+        <label>I'm interested in...</label>
+        <select>
+          <option>Becoming a pilot partner</option>
+          <option>Strategic advisory</option>
+          <option>Investment / funding</option>
+          <option>Institutional partnership</option>
+          <option>General enquiry</option>
+        </select>
+      </div>
+      <div class="form-field full">
+        <label>Message</label>
+        <textarea placeholder="Tell us about your context and how you'd like to collaborate..."></textarea>
+      </div>
+      <button type="submit" class="form-submit">Send Message →</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Tashkhis<span>AI</span></div>
+  <div>AI-powered early autism screening — HealthTech for Pakistan</div>
+  <div>© 2025 TashkhisAI. All rights reserved.</div>
+</footer>
+
+<script>
+  // Intersection Observer for fade-up animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // Form
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.form-submit');
+    btn.textContent = '✓ Message sent — we\'ll be in touch soon!';
+    btn.style.background = 'var(--sage)';
+    btn.disabled = true;
+  }
+
+  // Smooth nav highlight
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
